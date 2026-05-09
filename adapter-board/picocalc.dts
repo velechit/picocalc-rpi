@@ -53,7 +53,7 @@
         __overlay__ {
             spi1_pins: spi1_pins { brcm,pins = <19 20 21>; brcm,function = <3>; };
             spi1_cs_pins: spi1_cs_pins { brcm,pins = <18>; brcm,function = <1>; };
-            pin_state: shutdown_button_pins@3 { brcm,pins = <6>; brcm,function = <0>; brcm,pull = <2>; };
+            pin_state: shutdown_button_pins { brcm,pins = <6>; brcm,function = <0>; brcm,pull = <2>; };
         };
     };
 
@@ -85,7 +85,7 @@
     fragment@5 {
         target-path = "/soc";
         __overlay__ {
-            shutdown_button: shutdown_button@3 {
+            shutdown_button: shutdown_button {
                 compatible = "gpio-keys";
                 pinctrl-names = "default";
                 pinctrl-0 = <&pin_state>;
@@ -133,12 +133,9 @@
 
     /* --- SPI0.0 userspace disable --- */
     fragment@9 {
-        target = <&spi0>;
+	target-path = "spi0/spidev@0";
         __overlay__ {
-            status = "okay";
-            spidev@0{
                 status = "disabled";
-            };
         };
     };
 

@@ -70,4 +70,9 @@ config LOGO_SUPERH_CLUT224
 	depends on SUPERH
 	default y
 
+config SHOW_FULLSCREEN_LOGO_WITH_QUIET
+	bool "Show logo even while quite-mode/loglevels less than LOGLEVEL_QUIET"
+	default y
+
+
 endif # LOGO
