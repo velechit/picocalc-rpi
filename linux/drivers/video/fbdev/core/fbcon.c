@@ -1049,7 +1049,7 @@ static void fbcon_init(struct vc_data *vc, bool init)
 	info = fbcon_info_from_console(vc->vc_num);
 
 #ifdef CONFIG_SHOW_FULLSCREEN_LOGO_WITH_QUIET
-	logo_shown = FBCON_LOGO_DRAW;
+	logo_shown = FBCON_LOGO_CANSHOW;
 #else
 	if (logo_shown < 0 && console_loglevel <= CONSOLE_LOGLEVEL_QUIET)
 		logo_shown = FBCON_LOGO_DONTSHOW;
