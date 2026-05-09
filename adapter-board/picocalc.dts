@@ -1,0 +1,173 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+    compatible = "brcm,bcm2835";
+
+    /* --- I2C0: ADC & EEPROM --- */
+    fragment@0 {
+        target = <&i2c0>;
+        __overlay__ {
+            status = "okay";
+            #address-cells = <1>;
+            #size-cells = <0>;
+
+            ads1015: ads1015@48 {
+                compatible = "ti,ads1015";
+                reg = <0x48>;
+                status = "okay";
+                #address-cells = <1>;
+                #size-cells = <0>;
+                channel_1@4 { reg = <4>; ti,gain = <1>; ti,datarate = <4>; };
+                channel_2@5 { reg = <5>; ti,gain = <1>; ti,datarate = <4>; };
+            };
+
+            eeprom: at24@50 {
+                compatible = "atmel,24c32";
+                reg = <0x50>;
+                pagesize = <32>;
+                size = <4096>;
+                address-width = <16>;
+                status = "okay";
+            };
+        };
+    };
+
+    /* --- I2C1: Keyboard --- */
+    fragment@1 {
+        target = <&i2c1>;
+        __overlay__ {
+            status = "okay";
+            #address-cells = <1>;
+            #size-cells = <0>;
+            picocalckbd@1f {
+                compatible = "picocalc_kbd";
+                reg = <0x1f>;
+            };
+        };
+    };
+
+    /* --- SPI1: SD Card --- */
+    fragment@2 {
+        target = <&gpio>;
+        __overlay__ {
+            spi1_pins: spi1_pins { brcm,pins = <19 20 21>; brcm,function = <3>; };
+            spi1_cs_pins: spi1_cs_pins { brcm,pins = <18>; brcm,function = <1>; };
+            pin_state: shutdown_button_pins@3 { brcm,pins = <6>; brcm,function = <0>; brcm,pull = <2>; };
+        };
+    };
+
+    fragment@3 {
+        target = <&spi1>;
+        __overlay__ {
+            #address-cells = <1>;
+            #size-cells = <0>;
+            pinctrl-names = "default";
+            pinctrl-0 = <&spi1_pins &spi1_cs_pins>;
+            cs-gpios = <&gpio 18 1>;
+            status = "okay";
+            sd_card: mmc_spi@0 {
+                compatible = "mmc-spi-slot";
+                reg = <0>;
+                spi-max-frequency = <15000000>;
+                voltage-ranges = <3300 3300>;
+                status = "okay";
+            };
+        };
+    };
+
+    fragment@4 {
+        target = <&aux>;
+        __overlay__ { status = "okay"; };
+    };
+
+    /* --- GPIO Keys: Shutdown Button --- */
+    fragment@5 {
+        target-path = "/soc";
+        __overlay__ {
+            shutdown_button: shutdown_button@3 {
+                compatible = "gpio-keys";
+                pinctrl-names = "default";
+                pinctrl-0 = <&pin_state>;
+                status = "okay";
+                button: shutdown {
+                    label = "shutdown";
+                    linux,code = <116>;
+                    gpios = <&gpio 6 1>;
+                    debounce-interval = <100>;
+                };
+            };
+        };
+    };
+
+    /* --- GPIO Poweroff --- */
+    fragment@6 {
+        target-path = "/";
+        __overlay__ {
+            power_ctrl: power_ctrl {
+                compatible = "gpio-poweroff";
+                gpios = <&gpio 5 1>; /* 1 = Active Low */
+                input;               /* Initialise as input per your requirement */
+                active-delay-ms = <5000>;
+                inactive-delay-ms = <4000>;
+                force;
+            };
+        };
+    };
+
+    /* --- PWM Audio --- */
+    fragment@7 {
+        target = <&audio_pins>;
+        __overlay__ {
+            brcm,pins = <12 13>;
+            brcm,function = <4>;
+        };
+    };
+
+    fragment@8 {
+        target = <&chosen>;
+        __overlay__  {
+            bootargs = "snd_bcm2835.enable_headphones=1";
+        };
+    };
+
+    /* --- SPI0.0 userspace disable --- */
+    fragment@9 {
+        target = <&spi0>;
+        __overlay__ {
+            status = "okay";
+            spidev@0{
+                status = "disabled";
+            };
+        };
+    };
+
+    /* --- SPI0.0 TFT Display --- */
+    fragment@10 {
+        target = <&spi0>;
+        __overlay__ {
+            /* needed to avoid dtc warning */
+            #address-cells = <1>;
+            #size-cells = <0>;
+            status = "okay";
+            ili9488@0{
+                compatible = "ilitek,ili9488";
+                reg = <0>;
+                spi-max-frequency = <25000000>;
+    
+                bgr;
+                rotate = <0>;
+                buswidth = <8>;
+                fps = <25>;
+                width = <320>;
+                heght = <320>;
+                reset-gpios = <&gpio 25 1>;
+                dc-gpios = <&gpio 24 0>;
+                debug = <4>;
+            };
+        };
+    };
+
+
+};
+
